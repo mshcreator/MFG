@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة جدول الضرب بالأصابع</title>
+    <!-- تحميل خط تجوال العربي الجميل -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* تأثيرات اليد والأصابع */
+        .hand-container {
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.1));
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .finger-group {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: bottom center;
+            cursor: pointer;
+        }
+
+        .finger-group:hover {
+            filter: brightness(1.04);
+        }
+
+        /* زر صغير ومباشر لإغلاق الإصبع المفتوح بسهولة */
+        .close-finger-btn {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .close-finger-btn:hover {
+            transform: scale(1.18);
+            filter: brightness(1.08);
+        }
+
+        /* إظهار الأصابع المفتوحة مقابل المغلقة بأسلوب الصورة المرفقة */
+        .finger-folded .open-finger-part {
+            opacity: 0;
+            transform: scaleY(0.3) translateY(60px);
+            pointer-events: none;
+        }
+        .finger-folded .folded-finger-part {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .finger-open .open-finger-part {
+            opacity: 1;
+            transform: scaleY(1) translateY(0);
+            pointer-events: all;
+        }
+        .finger-open .folded-finger-part {
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+        }
+
+        .open-finger-part, .folded-finger-part {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: bottom center;
+        }
+
+        .joint-spot {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .joint-spot:hover {
+            transform: scale(1.08);
+            filter: brightness(1.08);
+        }
+
+        .joint-counted {
+            fill: #10b981 !important;
+            stroke: #047857 !important;
+            stroke-width: 3px !important;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .joint-text {
+            pointer-events: none;
+            font-weight: 900;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounceSubtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-bounce-subtle {
+            animation: bounceSubtle 2s infinite;
+        }
+
+        /* أزرار ثلاثية الأبعاد مرحة */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+        }
+
+        /* شريط التقدم والنجوم */
+        .star-glow {
+            filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8));
+        }
+
+        /* تخصيص شكل التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* تنسيقات الطباعة للشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificatePrintable, #certificatePrintable * {
+                visibility: visible;
+            }
+            #certificatePrintable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-slate-800 flex flex-col">
+
+    <!-- الشريط العلوي -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-indigo-100 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-white text-2xl shadow-md">
+                    🖐️
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 to-purple-600">
+                        أبطال الضرب بالأصابع
+                    </h1>
+                    <p class="text-xs text-indigo-700 font-extrabold">
+                        إعداد المعلمة: <span class="text-purple-700 underline decoration-amber-400 decoration-2">فاطمة شنيمر</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- أزرار لوحة المتعلمين والشهادة والنقاط -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openProfileModal()" id="headerProfileBtn" class="btn-3d px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold text-xs md:text-sm flex items-center gap-1.5">
+                    <span id="headerProfileIcon">✍️</span>
+                    <span id="headerProfileName">اكتب اسمك هنا</span>
+                </button>
+                <button onclick="openLeaderboardModal()" class="btn-3d px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🏅</span>
+                    <span>لوحة المتعلمين</span>
+                </button>
+                <button onclick="openCertificateModal()" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs md:text-sm flex items-center gap-1.5">
+                    <span>🎓</span>
+                    <span>شهادة إنجاز</span>
+                </button>
+                <button id="soundToggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="تشغيل/إيقاف الصوت">
+                    🔊
+                </button>
+                <div class="flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-3.5 py-1.5 rounded-2xl shadow-inner">
+                    <span class="text-lg star-glow">⭐</span>
+                    <span id="scoreDisplay" class="font-black text-amber-800 text-base md:text-lg">٠</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4 flex flex-col gap-4">
+
+        <!-- اختيار الجدول والوضع -->
+        <div class="bg-white rounded-3xl p-4 shadow-md border border-indigo-50 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- أزرار جداول الضرب -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="text-sm font-extrabold text-slate-500 ml-1">اختر الجدول:</span>
+                <button onclick="selectTable(2)" id="btn-table-2" class="table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-indigo-600 text-white">
+                    جدول ٢ 🌓
+                </button>
+                <button onclick="selectTable(3)" id="btn-table-3" class="table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    جدول ٣ 📿
+                </button>
+                <button onclick="selectTable(4)" id="btn-table-4" class="table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    جدول ٤ 🔢
+                </button>
+                <button onclick="selectTable(5)" id="btn-table-5" class="table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    جدول ٥ 🖐️
+                </button>
+            </div>
+
+            <!-- التبديل بين وضع التعلم ووضع التحدي -->
+            <div class="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                <button onclick="setMode('learn')" id="mode-learn" class="px-4 py-1.5 rounded-xl font-extrabold text-sm bg-white text-indigo-700 shadow-sm transition">
+                    📖 وضع الشرح والتدريب
+                </button>
+                <button onclick="setMode('challenge')" id="mode-challenge" class="px-4 py-1.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-indigo-700 transition">
+                    🏆 تحدي النجوم
+                </button>
+            </div>
+        </div>
+
+        <!-- بطاقة القاعدة الذهبية للجدول المختار -->
+        <div id="ruleBanner" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-3xl p-4 md:p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div id="ruleIcon" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                    🌓
+                </div>
+                <div>
+                    <h2 id="ruleTitle" class="font-black text-lg md:text-xl">طريقة جدول الضرب في ٢ (نصفان ملونان: أمام وخلف)</h2>
+                    <p id="ruleDesc" class="text-indigo-100 text-sm md:text-base font-medium mt-0.5">
+                        أيقظ الأصابع النائمة بالنقر عليها! كل إصبع مستيقظ ينقسم إلى <b>نصفين ملونين (١ و ٢)</b> لسهولة العدّ!
+                    </p>
+                </div>
+            </div>
+            <button onclick="autoCountDemo()" id="autoCountBtn" class="btn-3d shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2">
+                <span>✨ شرح وعدّ تلقائي</span>
+            </button>
+        </div>
+
+        <!-- منطقة المسألة والتفاعل -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- العمود الأيمن: المسألة والتحكم -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col justify-between gap-4">
+                
+                <!-- عرض المسألة الحسابية من اليمين إلى اليسار (العوامل يمين والناتج يسار) -->
+                <div class="text-center bg-slate-50 rounded-2xl p-4 border-2 border-dashed border-indigo-200">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-extrabold text-indigo-500">جملة الضرب (من اليمين لليسار)</span>
+                        <button onclick="swapFactors()" title="تبديل مكان العاملين (خاصية الإبدال)" class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-extrabold px-2.5 py-1 rounded-lg transition">
+                            ⇄ خاصية الإبدال
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center justify-center gap-3 mt-2 text-4xl md:text-5xl font-black text-slate-800" dir="rtl">
+                        <span id="factorRight" class="text-indigo-600">٢</span>
+                        <span class="text-slate-400 text-3xl">×</span>
+                        <span id="factorLeft" class="text-purple-600">٣</span>
+                        <span class="text-slate-400 text-3xl">=</span>
+                        <span id="answerBox" class="min-w-[75px] px-3 py-1 rounded-2xl bg-white border-2 border-indigo-300 text-emerald-600 shadow-inner">
+                            ؟
+                        </span>
+                    </div>
+
+                    <!-- اختيار العامل الثاني في وضع التدريب -->
+                    <div id="multiplierSelector" class="mt-4 pt-3 border-t border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 mb-2">اختر العامل الآخر للمسألة (من ١ إلى ١٠):</p>
+                        <div id="numButtons" class="flex flex-wrap justify-center gap-1.5" dir="rtl">
+                            <!-- تُملأ تلقائياً بالجافاسكربت -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- عداد الخطوات التفاعلي -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-center">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-extrabold text-emerald-800">مجموع ما عددته على الأصابع المفتوحة:</span>
+                        <button onclick="resetCountsOnly()" class="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1">
+                            🔄 تصفير العدّ
+                        </button>
+                    </div>
+                    <div class="text-4xl font-black text-emerald-600 my-1" id="currentCountDisplay">٠</div>
+                    <p id="stepHintText" class="text-xs font-bold text-emerald-700">
+                        انقر على الأصابع النائمة لإيقاظها وفتحها حسب العامل الذي تختاره!
+                    </p>
+                </div>
+
+                <!-- خيارات الإجابة -->
+                <div id="quizSection" class="flex flex-col gap-2">
+                    <p id="quizPrompt" class="text-sm font-extrabold text-slate-700 text-center">اختر الناتج الصحيح:</p>
+                    <div id="optionsContainer" class="grid grid-cols-3 gap-2.5" dir="rtl">
+                        <!-- خيارات الإجابة -->
+                    </div>
+                </div>
+
+                <!-- رسالة التغذية الراجعة -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-3 text-center font-extrabold text-sm transition-all"></div>
+            </div>
+
+            <!-- العمود الأيسر: اليدان التفاعليتان بأسلوب الصورة المرفقة -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-4 md:p-6 shadow-md border border-slate-100 flex flex-col items-center justify-between relative overflow-hidden">
+                
+                <!-- شريط معلومات الأصابع وأزرار التحكم بالكفين -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 z-10">
+                    <div class="flex items-center gap-2">
+                        <div id="activeFingersBadge" class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1.5 rounded-full">
+                            الأصابع المفتوحة: ٠ من ١٠
+                        </div>
+                        <button onclick="foldAllFingers()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-full transition">
+                            😴 إغلاق جميع الأصابع
+                        </button>
+                    </div>
+
+                    <!-- مؤشر ذكي لخاصية الإبدال -->
+                    <div id="commutativityBadge" class="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-full">
+                        قيمة كل إصبع مفتوح: (<span id="perFingerValueBadge">٢</span>)
+                    </div>
+                </div>
+
+                <!-- حاوية الرسوم المتجهة لليدين (SVG) مستوحاة من الصورة المرفقة -->
+                <div class="w-full flex-1 flex items-center justify-center my-1">
+                    <svg id="handsSvg" viewBox="0 0 780 410" class="w-full max-w-[710px] h-auto hand-container">
+                        <defs>
+                            <!-- لون الكف المطابق للصورة -->
+                            <linearGradient id="palmColor" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fed7aa" />
+                                <stop offset="100%" stop-color="#fdba74" />
+                            </linearGradient>
+                            <!-- لون الأصابع النائمة/المغلقة البرتقالي الذهبي كما في الصورة -->
+                            <linearGradient id="foldedFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fbbf24" />
+                                <stop offset="100%" stop-color="#f59e0b" />
+                            </linearGradient>
+                            <!-- لون الأصابع المفتوحة -->
+                            <linearGradient id="openFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffedd5" />
+                                <stop offset="100%" stop-color="#fed7aa" />
+                            </linearGradient>
+                            <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                                <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#9a3412" flood-opacity="0.16"/>
+                            </filter>
+                        </defs>
+
+                        <!-- ==================== الكف الأيمن ==================== -->
+                        <g id="hand1" transform="translate(20, 25)">
+                            <text x="170" y="372" text-anchor="middle" fill="#475569" font-size="16" font-weight="900">الكف الأول</text>
+
+                            <!-- راحة الكف المستديرة الدافئة ومتناسقة تماماً مع عرض الأصابع الأربعة -->
+                            <path d="M 74 180 C 74 142, 264 142, 264 180 L 256 282 C 250 340, 88 340, 82 282 Z"
+                                  fill="url(#palmColor)" stroke="#c2410c" stroke-width="5" filter="url(#softShadow)"/>
+                            <!-- خط راحة اليد المقوس للأسفل -->
+                            <path d="M 122 250 Q 170 230 218 250" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+
+                            <!-- إصبع ١: الخنصر -->
+                            <g id="finger-1" class="finger-group finger-folded" onclick="toggleFinger(1)">
+                                <g class="open-finger-part">
+                                    <rect x="74" y="55" width="42" height="135" rx="21" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="1"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="74" y="132" width="42" height="68" rx="18" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="95" y="158" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٢: البنصر -->
+                            <g id="finger-2" class="finger-group finger-folded" onclick="toggleFinger(2)">
+                                <g class="open-finger-part">
+                                    <rect x="121" y="30" width="44" height="155" rx="22" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="2"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="121" y="118" width="44" height="74" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="143" y="148" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٣: الوسطى -->
+                            <g id="finger-3" class="finger-group finger-folded" onclick="toggleFinger(3)">
+                                <g class="open-finger-part">
+                                    <rect x="170" y="18" width="45" height="165" rx="22.5" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="3"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="170" y="112" width="45" height="78" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="192.5" y="144" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٤: السبابة -->
+                            <g id="finger-4" class="finger-group finger-folded" onclick="toggleFinger(4)">
+                                <g class="open-finger-part">
+                                    <rect x="220" y="32" width="44" height="153" rx="22" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="4"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="220" y="120" width="44" height="72" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="242" y="150" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٥: الإبهام الجانبي -->
+                            <g id="finger-5" class="finger-group finger-folded" onclick="toggleFinger(5)">
+                                <g class="open-finger-part">
+                                    <rect x="275" y="135" width="46" height="125" rx="23" transform="rotate(35 298 197)" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="5"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <g transform="rotate(-32 285 245)">
+                                        <rect x="242" y="224" width="84" height="42" rx="20" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                        <text x="284" y="250" text-anchor="middle" font-size="21">😴</text>
+                                    </g>
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- ==================== الكف الأيسر ==================== -->
+                        <g id="hand2" transform="translate(405, 25)">
+                            <text x="180" y="372" text-anchor="middle" fill="#475569" font-size="16" font-weight="900">الكف الثاني</text>
+
+                            <!-- راحة الكف الثاني متناسقة تماماً مع عرض الأصابع الأربعة (من x=86 إلى x=276) -->
+                            <path d="M 86 180 C 86 142, 276 142, 276 180 L 268 282 C 262 340, 100 340, 94 282 Z"
+                                  fill="url(#palmColor)" stroke="#c2410c" stroke-width="5" filter="url(#softShadow)"/>
+                            <path d="M 134 250 Q 182 230 230 250" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+
+                            <!-- إصبع ١٠: الإبهام الجانبي -->
+                            <g id="finger-10" class="finger-group finger-folded" onclick="toggleFinger(10)">
+                                <g class="open-finger-part">
+                                    <rect x="32" y="135" width="46" height="125" rx="23" transform="rotate(-35 55 197)" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="10"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <g transform="rotate(32 68 245)">
+                                        <rect x="26" y="224" width="84" height="42" rx="20" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                        <text x="68" y="250" text-anchor="middle" font-size="21">😴</text>
+                                    </g>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٩: السبابة -->
+                            <g id="finger-9" class="finger-group finger-folded" onclick="toggleFinger(9)">
+                                <g class="open-finger-part">
+                                    <rect x="86" y="32" width="44" height="153" rx="22" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="9"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="86" y="120" width="44" height="72" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="108" y="150" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٨: الوسطى -->
+                            <g id="finger-8" class="finger-group finger-folded" onclick="toggleFinger(8)">
+                                <g class="open-finger-part">
+                                    <rect x="135" y="18" width="45" height="165" rx="22.5" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="8"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="135" y="112" width="45" height="78" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="157.5" y="144" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٧: البنصر -->
+                            <g id="finger-7" class="finger-group finger-folded" onclick="toggleFinger(7)">
+                                <g class="open-finger-part">
+                                    <rect x="185" y="30" width="44" height="155" rx="22" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="7"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="185" y="118" width="44" height="74" rx="19" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="207" y="148" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+
+                            <!-- إصبع ٦: الخنصر -->
+                            <g id="finger-6" class="finger-group finger-folded" onclick="toggleFinger(6)">
+                                <g class="open-finger-part">
+                                    <rect x="234" y="55" width="42" height="135" rx="21" fill="url(#openFingerGrad)" stroke="#c2410c" stroke-width="4"/>
+                                    <g class="joints-container" data-finger="6"></g>
+                                </g>
+                                <g class="folded-finger-part">
+                                    <rect x="234" y="132" width="42" height="68" rx="18" fill="url(#foldedFingerGrad)" stroke="#b45309" stroke-width="4" filter="url(#softShadow)"/>
+                                    <text x="255" y="158" text-anchor="middle" font-size="22">😴</text>
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- تلميح بصري أسفل اليدين -->
+                <div id="visualLegend" class="w-full bg-indigo-50/80 rounded-2xl p-3 text-center text-xs md:text-sm font-bold text-indigo-900 border border-indigo-100">
+                    💡 الأصابع نائمة ومغلقة الآن 😴! انقر على أي إصبع لإيقاظه وفتحه، ثم عدّ الأجزاء الملونة عليه!
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- تذييل الصفحة باسم المعلمة -->
+    <footer class="text-center py-3 text-xs font-extrabold text-slate-500 border-t border-indigo-100 bg-white/70">
+        تصميم وإعداد المعلمة الفاضلة: <span class="text-indigo-700">فاطمة شنيمر</span> • جميع الحقوق محفوظة للتعليم التفاعلي 🌟
+    </footer>
+
+    <!-- ==================== نافذة احتفالية عند إتمام سلسلة نجاح ==================== -->
+    <div id="celebrationModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-amber-300">
+            <div class="text-6xl mb-3 animate-bounce">🏆</div>
+            <h3 class="text-2xl font-black text-slate-800 mb-1">إنجاز مذهل!</h3>
+            <p id="modalMessage" class="text-slate-600 font-bold mb-5">لقد أتقنت استخدام أصابعك بمهارة رائعة!</p>
+            <div class="flex flex-col gap-2">
+                <button onclick="closeModalAndOpenCert()" class="btn-3d w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-base">
+                    🎓 استلام شهادة الإنجاز الآن
+                </button>
+                <button onclick="closeModal()" class="btn-3d w-full py-2.5 rounded-2xl bg-indigo-600 text-white font-black text-base">
+                    متابعة اللعب 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة كتابة اسم الطالب أو الطالبة ==================== -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-emerald-200 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">✍️</span>
+                    <h3 class="text-xl font-black text-slate-800">بطاقة المتعلم الذكي</h3>
+                </div>
+                <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+            </div>
+
+            <p class="text-sm font-bold text-slate-600">
+                اكتب اسمك واختر صفتك ليظهر اسمك في لوحة المتعلمين وشهادة الإنجاز تلقائياً:
+            </p>
+
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب أو الطالبة:</label>
+                    <input type="text" id="quickNameInput" placeholder="مثال: محمد خالد / نورة سعد" class="w-full px-4 py-2.5 rounded-xl border-2 border-emerald-200 text-base font-bold focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">اختر الصفة:</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="selectQuickGender('boy')" id="genderBtnBoy" class="py-2.5 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-900 font-black text-sm flex items-center justify-center gap-2 transition">
+                            <span>👦</span>
+                            <span>طالب (بطل)</span>
+                        </button>
+                        <button type="button" onclick="selectQuickGender('girl')" id="genderBtnGirl" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-black text-sm flex items-center justify-center gap-2 transition">
+                            <span>👧</span>
+                            <span>طالبة (بطلة)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="saveStudentProfile()" class="btn-3d w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base mt-1">
+                ✅ حفظ الاسم وبدء التحدي
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة لوحة شرف المتعلمين ==================== -->
+    <div id="leaderboardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border-2 border-indigo-200 flex flex-col gap-4 max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏅</span>
+                    <h3 class="text-xl font-black text-indigo-900">لوحة شرف المتعلمين</h3>
+                </div>
+                <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+            </div>
+
+            <!-- نموذج تسجيل المتعلم الحالي في اللوحة -->
+            <div class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100 flex flex-col gap-3">
+                <p class="text-xs font-extrabold text-indigo-800">سجّل اسمك في لوحة الشرف برصيدك الحالي (<span id="lbCurrentScore">٠</span> نجمة):</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="studentNameInput" placeholder="اكتب اسمك الثلاثي هنا..." class="flex-1 px-3.5 py-2 rounded-xl border border-indigo-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <select id="studentGenderInput" class="px-3 py-2 rounded-xl border border-indigo-200 text-sm font-bold bg-white">
+                        <option value="boy">👦 بطل (طالب)</option>
+                        <option value="girl">👧 بطلة (طالبة)</option>
+                    </select>
+                </div>
+                <button onclick="saveToLeaderboard()" class="btn-3d w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm">
+                    ⭐ حفظ اسمي في لوحة المتعلمين
+                </button>
+            </div>
+
+            <!-- قائمة المتعلمين -->
+            <div class="overflow-y-auto flex-1 pr-1">
+                <div id="leaderboardList" class="flex flex-col gap-2">
+                    <!-- تُملأ تلقائياً -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة شهادة الإنجاز (تناسب الجنسين) ==================== -->
+    <div id="certificateModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-3 overflow-y-auto">
+        <div class="bg-white rounded-3xl p-4 md:p-6 max-w-2xl w-full shadow-2xl flex flex-col gap-4 my-auto">
+            
+            <!-- شريط تخصيص الشهادة (لا يظهر عند الطباعة) -->
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <input type="text" id="certNameInput" oninput="updateCertificatePreview()" placeholder="اكتب اسم المتعلم/ة هنا..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold flex-1 min-w-[160px]">
+                    <select id="certGenderSelect" onchange="updateCertificatePreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                        <option value="boy">صيغة المذكر (البطل / الطالب)</option>
+                        <option value="girl">صيغة المؤنث (البطلة / الطالبة)</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="btn-3d px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">
+                        🖨️ طباعة / حفظ PDF
+                    </button>
+                    <button onclick="closeCertificateModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 font-black text-slate-700">✕</button>
+                </div>
+            </div>
+
+            <!-- تصميم الشهادة القابلة للطباعة -->
+            <div id="certificatePrintable" class="relative bg-gradient-to-br from-amber-50 via-white to-indigo-50 border-8 border-double border-amber-400 rounded-2xl p-6 md:p-8 text-center shadow-inner overflow-hidden">
+                <!-- زوايا زخرفية -->
+                <div class="text-4xl mb-2">🎓✨🏅</div>
+                <h2 class="text-2xl md:text-3xl font-black text-indigo-900 tracking-wide">شهادة شكر وتفوّق</h2>
+                <p class="text-xs md:text-sm font-extrabold text-amber-700 mt-1">في مهارات جدول الضرب الذهني بالأصابع</p>
+
+                <div class="my-5">
+                    <p id="certSalutation" class="text-base md:text-lg font-bold text-slate-600">تُمنح هذه الشهادة بكل فخر واعتزاز إلى الطالب البطل:</p>
+                    <div id="certStudentName" class="text-2xl md:text-4xl font-black text-purple-700 my-2 py-2 px-4 border-b-2 border-dashed border-amber-400 inline-block min-w-[240px]">
+                        بطل الرياضيات
+                    </div>
+                </div>
+
+                <p id="certBodyText" class="text-sm md:text-base font-bold text-slate-700 leading-relaxed max-w-lg mx-auto">
+                    وذلك لتميزه وتفوقه في إتقان استراتيجيات الضرب باستخدام أصابع اليد ومفاصلها، وحصوله على رصيد <span id="certScoreText" class="text-amber-700 font-black">٠</span> نجمة في تحدي أبطال الضرب.
+                </p>
+
+                <div class="mt-7 pt-4 border-t border-amber-200 flex items-center justify-between px-4 md:px-10">
+                    <div class="text-center">
+                        <p class="text-xs font-bold text-slate-500">التاريخ</p>
+                        <p id="certDate" class="text-sm font-black text-slate-700 mt-0.5"></p>
+                    </div>
+                    <div class="text-3xl">🌟</div>
+                    <div class="text-center">
+                        <p class="text-xs font-bold text-slate-500">معلمة المادة</p>
+                        <p class="text-base md:text-lg font-black text-indigo-800 mt-0.5">أ. فاطمة شنيمر</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. دالة تحويل الأرقام الإنجليزية إلى أرقام عربية شرقية (٠-٩)
+        // ==========================================
+        function toArabicDigits(num) {
+            const easternDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).replace(/\d/g, d => easternDigits[d]);
+        }
+
+        // ==========================================
+        // 1. إعدادات الصوت (Web Audio API بدون ملفات خارجية)
+        // ==========================================
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.15, volume = 0.2) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn('Audio play prevented:', e);
+            }
+        }
+
+        function playFingerToggleSound(isOpening) {
+            playTone(isOpening ? 460 : 290, 'sine', 0.11, 0.16);
+        }
+
+        function playCountSound(stepNumber) {
+            const baseFreq = 320 + (stepNumber * 12);
+            playTone(Math.min(baseFreq, 950), 'triangle', 0.14, 0.25);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.15, 0.25);
+            setTimeout(() => playTone(659.25, 'sine', 0.15, 0.25), 110);
+            setTimeout(() => playTone(783.99, 'sine', 0.3, 0.3), 220);
+        }
+
+        function playErrorSound() {
+            playTone(220, 'sawtooth', 0.25, 0.2);
+            setTimeout(() => playTone(180, 'sawtooth', 0.3, 0.2), 150);
+        }
+
+        document.getElementById('soundToggle').addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // ==========================================
+        // 2. بيانات قواعد الجداول وإحداثيات الأصابع المفتوحة
+        // ==========================================
+        const tableRules = {
+            2: {
+                title: "طريقة جدول الضرب في ٢ (نصفان ملونان: أمام وخلف)",
+                desc: "أيقظ الأصابع النائمة بالنقر عليها! ينقسم كل إصبع مفتوح إلى <b>نصفين ملونين (١ و ٢)</b> لتمثيل وجه الإصبع وظهره بوضوح!",
+                icon: "🌓",
+                perFinger: 2,
+                legend: "💡 جدول ٢: كل إصبع مفتوح مقسّم إلى نصفين ملونين (نصف علوي ونصف سفلي = ٢)!"
+            },
+            3: {
+                title: "طريقة جدول الضرب في ٣ (مفاصل التسبيح)",
+                desc: "أيقظ الأصابع النائمة بالنقر عليها، وعدّ <b>٣ مفاصل</b> في كل إصبع مفتوح مثل التسبيح!",
+                icon: "📿",
+                perFinger: 3,
+                legend: "💡 جدول ٣: افتح أصابعك بقدر العامل الذي تختاره، وعدّ ٣ مفاصل في كل إصبع!"
+            },
+            4: {
+                title: "طريقة جدول الضرب في ٤ (٤ مفاصل في الإصبع)",
+                desc: "أيقظ الأصابع النائمة بالنقر عليها، وعدّ <b>٤ نقاط/مفاصل</b> في كل إصبع مفتوح!",
+                icon: "🔢",
+                perFinger: 4,
+                legend: "💡 جدول ٤: افتح أصابعك بقدر العامل الذي تختاره، وعدّ ٤ مفاصل في كل إصبع!"
+            },
+            5: {
+                title: "طريقة جدول الضرب في ٥ (العدّ بالخمسات)",
+                desc: "أيقظ الأصابع النائمة بالنقر عليها، وكل إصبع مفتوح يساوي <b>٥</b> كاملة (٥، ١٠، ١٥...)",
+                icon: "🖐️",
+                perFinger: 5,
+                legend: "💡 جدول ٥: افتح أصابعك بقدر العامل الذي تختاره، وكل إصبع مفتوح يمثل ٥!"
+            }
+        };
+
+        // إحداثيات المستطيلات المفتوحة لكل إصبع (١..١٠) لرسم التقسيمات بدقة
+        const openFingerRects = {
+            1:  { x: 74,  y: 55,  w: 42, h: 135, rotate: null },
+            2:  { x: 121, y: 30,  w: 44, h: 155, rotate: null },
+            3:  { x: 170, y: 18,  w: 45, h: 165, rotate: null },
+            4:  { x: 220, y: 32,  w: 44, h: 153, rotate: null },
+            5:  { x: 275, y: 135, w: 46, h: 125, rotate: "rotate(35 298 197)" },
+            10: { x: 32,  y: 135, w: 46, h: 125, rotate: "rotate(-35 55 197)" },
+            9:  { x: 86,  y: 32,  w: 44, h: 153, rotate: null },
+            8:  { x: 135, y: 18,  w: 45, h: 165, rotate: null },
+            7:  { x: 185, y: 30,  w: 44, h: 155, rotate: null },
+            6:  { x: 234, y: 55,  w: 42, h: 135, rotate: null }
+        };
+
+        // ==========================================
+        // 3. حالة اللعبة (State)
+        // ==========================================
+        let currentTable = 2;
+        let currentMultiplier = 3;
+        let isSwapped = false;
+        let openFingers = new Set();
+        let currentMode = 'learn';
+        let countedSteps = 0;
+        let score = 0;
+        let streak = 0;
+        let isSolved = false;
+        let autoDemoTimer = null;
+        let currentStudentName = '';
+        let currentStudentGender = 'boy';
+
+        // بيانات افتراضية للوحة المتعلمين
+        let leaderboardData = [
+            { name: "سارة محمد", gender: "girl", score: 50 },
+            { name: "عبدالله أحمد", gender: "boy", score: 40 },
+            { name: "ريماس علي", gender: "girl", score: 30 }
+        ];
+
+        // ==========================================
+        // 4. تهيئة الواجهة وبناء العناصر
+        // ==========================================
+        function init() {
+            buildMultiplierButtons();
+            selectTable(2);
+            renderLeaderboard();
+            updateProfileHeaderUI();
+        }
+
+        // ==========================================
+        // إدارة بطاقة اسم الطالب أو الطالبة
+        // ==========================================
+        function openProfileModal() {
+            document.getElementById('quickNameInput').value = currentStudentName;
+            selectQuickGender(currentStudentGender);
+            document.getElementById('profileModal').classList.remove('hidden');
+            document.getElementById('profileModal').classList.add('flex');
+            setTimeout(() => document.getElementById('quickNameInput').focus(), 100);
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+            document.getElementById('profileModal').classList.remove('flex');
+        }
+
+        function selectQuickGender(gender) {
+            currentStudentGender = gender;
+            const boyBtn = document.getElementById('genderBtnBoy');
+            const girlBtn = document.getElementById('genderBtnGirl');
+            if (gender === 'boy') {
+                boyBtn.className = "py-2.5 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-900 font-black text-sm flex items-center justify-center gap-2 transition";
+                girlBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-black text-sm flex items-center justify-center gap-2 transition";
+            } else {
+                girlBtn.className = "py-2.5 px-3 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-900 font-black text-sm flex items-center justify-center gap-2 transition";
+                boyBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-black text-sm flex items-center justify-center gap-2 transition";
+            }
+        }
+
+        function saveStudentProfile() {
+            const input = document.getElementById('quickNameInput');
+            const name = input.value.trim();
+            if (!name) {
+                input.focus();
+                return;
+            }
+            currentStudentName = name;
+
+            // مزامنة الاسم والجنس مع لوحة المتعلمين وشهادة الإنجاز
+            document.getElementById('studentNameInput').value = currentStudentName;
+            document.getElementById('studentGenderInput').value = currentStudentGender;
+            document.getElementById('certNameInput').value = currentStudentName;
+            document.getElementById('certGenderSelect').value = currentStudentGender;
+
+            syncCurrentStudentToLeaderboard();
+            updateProfileHeaderUI();
+            playSuccessSound();
+            closeProfileModal();
+        }
+
+        function updateProfileHeaderUI() {
+            const iconEl = document.getElementById('headerProfileIcon');
+            const nameEl = document.getElementById('headerProfileName');
+            if (currentStudentName) {
+                iconEl.textContent = currentStudentGender === 'girl' ? '👧' : '👦';
+                const title = currentStudentGender === 'girl' ? 'البطلة' : 'البطل';
+                nameEl.textContent = `${title}: ${currentStudentName}`;
+            } else {
+                iconEl.textContent = '✍️';
+                nameEl.textContent = 'اكتب اسمك هنا';
+            }
+        }
+
+        function syncCurrentStudentToLeaderboard() {
+            if (!currentStudentName) return;
+            const existingIdx = leaderboardData.findIndex(item => item.name === currentStudentName);
+            if (existingIdx !== -1) {
+                leaderboardData[existingIdx].score = Math.max(leaderboardData[existingIdx].score, score);
+                leaderboardData[existingIdx].gender = currentStudentGender;
+            } else {
+                leaderboardData.push({
+                    name: currentStudentName,
+                    gender: currentStudentGender,
+                    score: score
+                });
+            }
+            leaderboardData.sort((a, b) => b.score - a.score);
+            renderLeaderboard();
+        }
+
+        function buildMultiplierButtons() {
+            const container = document.getElementById('numButtons');
+            container.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = toArabicDigits(i);
+                btn.id = `mult-btn-${i}`;
+                btn.className = `w-8 h-8 rounded-xl font-black text-sm transition ${
+                    i === currentMultiplier
+                        ? 'bg-purple-600 text-white shadow-md scale-105'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-purple-50'
+                }`;
+                btn.onclick = () => {
+                    if (currentMode === 'challenge') return;
+                    setMultiplier(i);
+                };
+                container.appendChild(btn);
+            }
+        }
+
+        function selectTable(tableNum) {
+            stopAutoDemo();
+            currentTable = tableNum;
+
+            [2, 3, 4, 5].forEach(num => {
+                const btn = document.getElementById(`btn-table-${num}`);
+                if (num === tableNum) {
+                    btn.className = "table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-indigo-600 text-white";
+                } else {
+                    btn.className = "table-btn btn-3d px-4 py-2 rounded-2xl font-black text-base bg-slate-100 text-slate-700 hover:bg-slate-200";
+                }
+            });
+
+            const rule = tableRules[tableNum];
+            document.getElementById('ruleIcon').textContent = rule.icon;
+            document.getElementById('ruleTitle').textContent = rule.title;
+            document.getElementById('ruleDesc').innerHTML = rule.desc;
+            document.getElementById('visualLegend').textContent = rule.legend;
+
+            if (currentMode === 'challenge') {
+                generateChallengeQuestion();
+            } else {
+                setMultiplier(currentMultiplier);
+            }
+        }
+
+        function setMode(mode) {
+            stopAutoDemo();
+            currentMode = mode;
+            const learnBtn = document.getElementById('mode-learn');
+            const chalBtn = document.getElementById('mode-challenge');
+            const multSelector = document.getElementById('multiplierSelector');
+            const autoBtn = document.getElementById('autoCountBtn');
+
+            if (mode === 'learn') {
+                learnBtn.className = "px-4 py-1.5 rounded-xl font-extrabold text-sm bg-white text-indigo-700 shadow-sm transition";
+                chalBtn.className = "px-4 py-1.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-indigo-700 transition";
+                multSelector.classList.remove('opacity-40', 'pointer-events-none');
+                autoBtn.classList.remove('hidden');
+                setMultiplier(currentMultiplier);
+            } else {
+                chalBtn.className = "px-4 py-1.5 rounded-xl font-extrabold text-sm bg-white text-indigo-700 shadow-sm transition";
+                learnBtn.className = "px-4 py-1.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-indigo-700 transition";
+                multSelector.classList.add('opacity-40', 'pointer-events-none');
+                autoBtn.classList.add('hidden');
+                generateChallengeQuestion();
+            }
+        }
+
+        function setMultiplier(mult) {
+            stopAutoDemo();
+            currentMultiplier = mult;
+            isSolved = false;
+            countedSteps = 0;
+
+            // إغلاق جميع الأصابع (تعود نائمة كما في الصورة) ليقوم المتعلم بفتحها
+            openFingers.clear();
+
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.getElementById(`mult-btn-${i}`);
+                if (btn) {
+                    btn.className = i === mult
+                        ? 'w-8 h-8 rounded-xl font-black text-sm bg-purple-600 text-white shadow-md scale-105 transition'
+                        : 'w-8 h-8 rounded-xl font-black text-sm bg-white border border-slate-200 text-slate-700 hover:bg-purple-50 transition';
+                }
+            }
+
+            updateEquationDisplay();
+            const ansBox = document.getElementById('answerBox');
+            ansBox.textContent = '؟';
+            ansBox.className = "min-w-[75px] px-3 py-1 rounded-2xl bg-white border-2 border-indigo-300 text-emerald-600 shadow-inner";
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            updateCountDisplay();
+            renderHandsAndJoints();
+            generateAnswerOptions();
+        }
+
+        function swapFactors() {
+            isSwapped = !isSwapped;
+            updateEquationDisplay();
+            playTone(580, 'sine', 0.1, 0.15);
+        }
+
+        function updateEquationDisplay() {
+            const rightEl = document.getElementById('factorRight');
+            const leftEl = document.getElementById('factorLeft');
+            if (!isSwapped) {
+                rightEl.textContent = toArabicDigits(currentTable);
+                leftEl.textContent = toArabicDigits(currentMultiplier);
+            } else {
+                rightEl.textContent = toArabicDigits(currentMultiplier);
+                leftEl.textContent = toArabicDigits(currentTable);
+            }
+        }
+
+        function generateChallengeQuestion() {
+            let nextMult = Math.floor(Math.random() * 10) + 1;
+            if (nextMult === currentMultiplier) {
+                nextMult = (nextMult % 10) + 1;
+            }
+            isSwapped = Math.random() > 0.5;
+            setMultiplier(nextMult);
+        }
+
+        // ==========================================
+        // 5. التفاعل مع الأصابع (فتح / إغلاق) والفكرة البصرية المطورة لجدول ٢
+        // ==========================================
+        function toggleFinger(fingerId) {
+            stopAutoDemo();
+            if (openFingers.has(fingerId)) {
+                openFingers.delete(fingerId);
+                playFingerToggleSound(false);
+            } else {
+                openFingers.add(fingerId);
+                playFingerToggleSound(true);
+            }
+            countedSteps = 0;
+            updateCountDisplay();
+            renderHandsAndJoints();
+        }
+
+        function foldAllFingers() {
+            stopAutoDemo();
+            openFingers.clear();
+            countedSteps = 0;
+            playFingerToggleSound(false);
+            updateCountDisplay();
+            renderHandsAndJoints();
+        }
+
+        function getEffectivePerFingerValue() {
+            const openCount = openFingers.size;
+            if (openCount === currentTable && currentTable !== currentMultiplier && currentMultiplier <= 5) {
+                return currentMultiplier;
+            }
+            return currentTable;
+        }
+
+        function renderHandsAndJoints() {
+            const openCount = openFingers.size;
+            const perFingerVal = getEffectivePerFingerValue();
+
+            document.getElementById('activeFingersBadge').textContent =
+                `الأصابع المفتوحة: ${toArabicDigits(openCount)} من ١٠`;
+            document.getElementById('perFingerValueBadge').textContent = toArabicDigits(perFingerVal);
+
+            if (openCount === currentTable && currentTable !== currentMultiplier && currentMultiplier <= 5) {
+                document.getElementById('stepHintText').textContent =
+                    `🌟 ذكاء رائع! استخدمت خاصية الإبدال: فتحت ${toArabicDigits(openCount)} أصابع، وكل إصبع يمثل (${toArabicDigits(perFingerVal)})!`;
+            } else if (openCount === 0) {
+                document.getElementById('stepHintText').textContent =
+                    `اضغط على الأصابع النائمة لإيقاظ (${toArabicDigits(currentMultiplier)}) أصابع${currentTable <= 5 && currentTable !== currentMultiplier ? ` أو (${toArabicDigits(currentTable)}) أصابع بالإبدال` : ''}!`;
+            }
+
+            for (let f = 1; f <= 10; f++) {
+                const fingerGroup = document.getElementById(`finger-${f}`);
+                const jointsContainer = fingerGroup.querySelector('.joints-container');
+                jointsContainer.innerHTML = '';
+
+                if (openFingers.has(f)) {
+                    fingerGroup.classList.remove('finger-folded');
+                    fingerGroup.classList.add('finger-open');
+                } else {
+                    fingerGroup.classList.remove('finger-open');
+                    fingerGroup.classList.add('finger-folded');
+                    continue;
+                }
+
+                const rectInfo = openFingerRects[f];
+                if (rectInfo.rotate) {
+                    jointsContainer.setAttribute("transform", rectInfo.rotate);
+                } else {
+                    jointsContainer.removeAttribute("transform");
+                }
+
+                // الفكرة البصرية المطورة لجدول ٢: تقسيم الإصبع إلى نصفين ملونين كبيرين وواضحين (أمام ذهبي + خلف سماوي)
+                if (perFingerVal === 2) {
+                    const pad = 4;
+                    const innerX = rectInfo.x + pad;
+                    const innerW = rectInfo.w - (pad * 2);
+                    const halfH = (rectInfo.h - 32) / 2;
+
+                    const halves = [
+                        { y: rectInfo.y + 14, fill: "#fde047", stroke: "#ca8a04", label: "١", textFill: "#713f12" },
+                        { y: rectInfo.y + 18 + halfH, fill: "#7dd3fc", stroke: "#0284c7", label: "٢", textFill: "#0c4a6e" }
+                    ];
+
+                    halves.forEach((half) => {
+                        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                        g.setAttribute("class", "joint-spot");
+                        g.setAttribute("data-counted", "false");
+
+                        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                        rect.setAttribute("x", innerX);
+                        rect.setAttribute("y", half.y);
+                        rect.setAttribute("width", innerW);
+                        rect.setAttribute("height", halfH);
+                        rect.setAttribute("rx", 11);
+                        rect.setAttribute("fill", half.fill);
+                        rect.setAttribute("stroke", half.stroke);
+                        rect.setAttribute("stroke-width", "2.5");
+
+                        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                        text.setAttribute("x", innerX + innerW / 2);
+                        text.setAttribute("y", half.y + halfH / 2 + 6);
+                        text.setAttribute("text-anchor", "middle");
+                        text.setAttribute("fill", half.textFill);
+                        text.setAttribute("font-size", "16");
+                        text.setAttribute("class", "joint-text");
+                        text.textContent = half.label;
+
+                        g.appendChild(rect);
+                        g.appendChild(text);
+
+                        g.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            // إذا كان النصف قد تم عدّه بالفعل، يتيح النقر عليه إغلاق الإصبع بسهولة
+                            if (g.getAttribute('data-counted') === 'true') {
+                                toggleFinger(f);
+                                return;
+                            }
+                            handleJointClick(g, rect, text, 1);
+                        });
+
+                        jointsContainer.appendChild(g);
+                    });
+
+                    // إضافة مقبض إغلاق سريع أعلى الإصبع المفتوح في جدول ٢ لإعادته للنوم بنقرة واحدة
+                    const closeCx = rectInfo.x + rectInfo.w / 2;
+                    const closeCy = rectInfo.y - 2;
+                    const closeGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    closeGroup.setAttribute("class", "close-finger-btn");
+
+                    const closeCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    closeCircle.setAttribute("cx", closeCx);
+                    closeCircle.setAttribute("cy", closeCy);
+                    closeCircle.setAttribute("r", 11);
+                    closeCircle.setAttribute("fill", "#fee2e2");
+                    closeCircle.setAttribute("stroke", "#ef4444");
+                    closeCircle.setAttribute("stroke-width", "2.5");
+
+                    const closeText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    closeText.setAttribute("x", closeCx);
+                    closeText.setAttribute("y", closeCy + 4.5);
+                    closeText.setAttribute("text-anchor", "middle");
+                    closeText.setAttribute("fill", "#b91c1c");
+                    closeText.setAttribute("font-size", "13");
+                    closeText.setAttribute("font-weight", "900");
+                    closeText.textContent = "✕";
+
+                    closeGroup.appendChild(closeCircle);
+                    closeGroup.appendChild(closeText);
+                    closeGroup.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleFinger(f);
+                    });
+
+                    jointsContainer.appendChild(closeGroup);
+                    continue;
+                }
+
+                // جدول ٥: إظهار الرقم (٥) فوق رأس الإصبع المفتوح بدون دائرة في وسط الإصبع
+                if (perFingerVal === 5) {
+                    const cx = rectInfo.x + rectInfo.w / 2;
+                    const topBadgeY = rectInfo.y - 10;
+
+                    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    g.setAttribute("class", "joint-spot");
+                    g.setAttribute("data-counted", "false");
+
+                    const pill = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    pill.setAttribute("x", cx - 28);
+                    pill.setAttribute("y", topBadgeY - 30);
+                    pill.setAttribute("width", 56);
+                    pill.setAttribute("height", 38);
+                    pill.setAttribute("rx", 14);
+                    pill.setAttribute("fill", "#fef3c7");
+                    pill.setAttribute("stroke", "#d97706");
+                    pill.setAttribute("stroke-width", "3.5");
+
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", cx);
+                    text.setAttribute("y", topBadgeY - 2);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("fill", "#92400e");
+                    text.setAttribute("font-size", "27");
+                    text.setAttribute("class", "joint-text");
+                    text.textContent = "٥";
+
+                    g.appendChild(pill);
+                    g.appendChild(text);
+
+                    g.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleJointClick(g, pill, text, 5);
+                    });
+
+                    jointsContainer.appendChild(g);
+                    continue;
+                }
+
+                // جداول ٣ و ٤
+                const spotsCount = perFingerVal;
+                const stepValue = 1;
+                const cx = rectInfo.x + rectInfo.w / 2;
+                const topY = rectInfo.y + 24;
+                const botY = rectInfo.y + rectInfo.h - 24;
+
+                for (let s = 0; s < spotsCount; s++) {
+                    const ratio = s / (spotsCount - 1);
+                    const cy = topY + ratio * (botY - topY);
+                    const radius = spotsCount === 4 ? 12 : 14;
+
+                    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    g.setAttribute("class", "joint-spot");
+                    g.setAttribute("data-counted", "false");
+
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", cx);
+                    circle.setAttribute("cy", cy);
+                    circle.setAttribute("r", radius);
+                    circle.setAttribute("fill", "#fbbf24");
+                    circle.setAttribute("stroke", "#d97706");
+                    circle.setAttribute("stroke-width", "2.5");
+
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", cx);
+                    text.setAttribute("y", cy + 5);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("fill", "#78350f");
+                    text.setAttribute("font-size", "14");
+                    text.setAttribute("class", "joint-text");
+                    text.textContent = "•";
+
+                    g.appendChild(circle);
+                    g.appendChild(text);
+
+                    g.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleJointClick(g, circle, text, stepValue);
+                    });
+
+                    jointsContainer.appendChild(g);
+                }
+            }
+        }
+
+        function handleJointClick(group, shapeEl, text, stepValue) {
+            if (group.getAttribute('data-counted') === 'true') return;
+
+            group.setAttribute('data-counted', 'true');
+            shapeEl.classList.add('joint-counted');
+
+            countedSteps += stepValue;
+            text.setAttribute("fill", "#ffffff");
+            text.setAttribute("font-size", stepValue === 5 ? "24" : "15");
+            text.textContent = toArabicDigits(countedSteps);
+
+            playCountSound(countedSteps);
+            updateCountDisplay();
+
+            const targetTotal = currentTable * currentMultiplier;
+            if (countedSteps === targetTotal) {
+                document.getElementById('stepHintText').textContent =
+                    `🎉 رائع! وصلت للناتج الصحيح (${toArabicDigits(targetTotal)})، اختر الإجابة الآن!`;
+            }
+        }
+
+        function resetCountsOnly() {
+            stopAutoDemo();
+            countedSteps = 0;
+            updateCountDisplay();
+            renderHandsAndJoints();
+        }
+
+        function updateCountDisplay() {
+            document.getElementById('currentCountDisplay').textContent = toArabicDigits(countedSteps);
+            const targetTotal = currentTable * currentMultiplier;
+            if (countedSteps > 0 && countedSteps < targetTotal) {
+                document.getElementById('stepHintText').textContent =
+                    `أكمل العدّ... وصلت إلى ${toArabicDigits(countedSteps)}`;
+            }
+        }
+
+        // ==========================================
+        // 6. الشرح التلقائي (Auto Demo)
+        // ==========================================
+        function autoCountDemo() {
+            stopAutoDemo();
+            openFingers.clear();
+            for (let i = 1; i <= currentMultiplier; i++) {
+                openFingers.add(i);
+            }
+            countedSteps = 0;
+            updateCountDisplay();
+            renderHandsAndJoints();
+
+            const allSpots = Array.from(document.querySelectorAll('.joint-spot'));
+            if (allSpots.length === 0) return;
+
+            let idx = 0;
+            const btn = document.getElementById('autoCountBtn');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            autoDemoTimer = setInterval(() => {
+                if (idx >= allSpots.length) {
+                    stopAutoDemo();
+                    return;
+                }
+                allSpots[idx].dispatchEvent(new Event('click'));
+                idx++;
+            }, 340);
+        }
+
+        function stopAutoDemo() {
+            if (autoDemoTimer) {
+                clearInterval(autoDemoTimer);
+                autoDemoTimer = null;
+            }
+            const btn = document.getElementById('autoCountBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        }
+
+        // ==========================================
+        // 7. توليد خيارات الإجابة والتحقق منها
+        // ==========================================
+        function generateAnswerOptions() {
+            const correct = currentTable * currentMultiplier;
+            const optionsSet = new Set([correct]);
+
+            while (optionsSet.size < 3) {
+                const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                const candidate = correct + offset;
+                if (candidate > 0 && candidate !== correct) {
+                    optionsSet.add(candidate);
+                }
+            }
+
+            const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.textContent = toArabicDigits(opt);
+                btn.className = "btn-3d py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-indigo-900 font-black text-2xl transition";
+                btn.onclick = () => checkAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, btnElement) {
+            if (isSolved) return;
+            const correct = currentTable * currentMultiplier;
+            const feedback = document.getElementById('feedbackBox');
+            const ansBox = document.getElementById('answerBox');
+
+            if (selected === correct) {
+                isSolved = true;
+                stopAutoDemo();
+                playSuccessSound();
+
+                ansBox.textContent = toArabicDigits(correct);
+                ansBox.className = "min-w-[75px] px-3 py-1 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white shadow-md scale-110 transition";
+                btnElement.className = "btn-3d py-3 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white font-black text-2xl";
+
+                score += 10;
+                streak += 1;
+                document.getElementById('scoreDisplay').textContent = toArabicDigits(score);
+                syncCurrentStudentToLeaderboard();
+
+                const firstFactor = !isSwapped ? currentTable : currentMultiplier;
+                const secondFactor = !isSwapped ? currentMultiplier : currentTable;
+                const greetName = currentStudentName ? ` يا ${currentStudentName}` : '';
+                feedback.textContent = `🌟 أحسنت${greetName}! ${toArabicDigits(firstFactor)} × ${toArabicDigits(secondFactor)} = ${toArabicDigits(correct)}`;
+                feedback.className = "rounded-2xl p-3 text-center font-extrabold text-sm bg-emerald-100 text-emerald-800 border border-emerald-300 block";
+
+                if (currentMode === 'challenge') {
+                    if (streak % 5 === 0) {
+                        setTimeout(() => {
+                            document.getElementById('modalMessage').textContent = `أجبت على ${toArabicDigits(streak)} مسائل متتالية بنجاح! رصيدك الآن ${toArabicDigits(score)} نجمة.`;
+                            document.getElementById('celebrationModal').classList.remove('hidden');
+                            document.getElementById('celebrationModal').classList.add('flex');
+                        }, 700);
+                    } else {
+                        setTimeout(() => {
+                            generateChallengeQuestion();
+                        }, 1300);
+                    }
+                }
+            } else {
+                playErrorSound();
+                streak = 0;
+                btnElement.className = "btn-3d py-3 rounded-2xl bg-rose-500 border-2 border-rose-600 text-white font-black text-2xl";
+                feedback.textContent = `❌ حاول مرة أخرى! افتح الأصابع المناسبة وعدّ أجزاءها بعناية.`;
+                feedback.className = "rounded-2xl p-3 text-center font-extrabold text-sm bg-rose-100 text-rose-800 border border-rose-300 block";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('celebrationModal').classList.add('hidden');
+            document.getElementById('celebrationModal').classList.remove('flex');
+            generateChallengeQuestion();
+        }
+
+        function closeModalAndOpenCert() {
+            document.getElementById('celebrationModal').classList.add('hidden');
+            document.getElementById('celebrationModal').classList.remove('flex');
+            openCertificateModal();
+        }
+
+        // ==========================================
+        // 8. إدارة لوحة المتعلمين (Leaderboard)
+        // ==========================================
+        function openLeaderboardModal() {
+            document.getElementById('lbCurrentScore').textContent = toArabicDigits(score);
+            renderLeaderboard();
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            document.getElementById('leaderboardModal').classList.add('flex');
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            document.getElementById('leaderboardModal').classList.remove('flex');
+        }
+
+        function saveToLeaderboard() {
+            const nameInput = document.getElementById('studentNameInput');
+            const genderInput = document.getElementById('studentGenderInput');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                nameInput.focus();
+                return;
+            }
+
+            const existingIdx = leaderboardData.findIndex(item => item.name === name);
+            if (existingIdx !== -1) {
+                leaderboardData[existingIdx].score = Math.max(leaderboardData[existingIdx].score, score);
+                leaderboardData[existingIdx].gender = genderInput.value;
+            } else {
+                leaderboardData.push({
+                    name: name,
+                    gender: genderInput.value,
+                    score: score
+                });
+            }
+
+            leaderboardData.sort((a, b) => b.score - a.score);
+
+            // مزامنة الاسم والجنس مع البطاقة وشهادة الإنجاز تلقائياً
+            currentStudentName = name;
+            currentStudentGender = genderInput.value;
+            updateProfileHeaderUI();
+            document.getElementById('certNameInput').value = name;
+            document.getElementById('certGenderSelect').value = genderInput.value;
+
+            nameInput.value = '';
+            playSuccessSound();
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+            if (!list) return;
+            list.innerHTML = '';
+
+            leaderboardData.forEach((student, index) => {
+                const medal = index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : toArabicDigits(index + 1)));
+                const avatar = student.gender === 'girl' ? '👧' : '👦';
+                const badgeText = student.gender === 'girl' ? 'بطلة متميزة' : 'بطل متميز';
+
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-indigo-50/50 transition";
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-black text-base">${medal}</span>
+                        <span class="text-2xl">${avatar}</span>
+                        <div>
+                            <div class="font-black text-slate-800 text-sm md:text-base">${student.name}</div>
+                            <div class="text-xs font-bold text-indigo-600">${badgeText}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-100 text-amber-800 font-black px-3 py-1 rounded-xl text-sm border border-amber-300">
+                            ⭐ ${toArabicDigits(student.score)}
+                        </span>
+                        <button onclick="openCertForStudent('${student.name.replace(/'/g, "\\'")}', '${student.gender}', ${student.score})" title="عرض شهادة المتعلم" class="p-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold">
+                            🎓
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 9. إدارة شهادة الإنجاز (تناسب الجنسين)
+        // ==========================================
+        function openCertificateModal() {
+            if (currentStudentName && !document.getElementById('certNameInput').value.trim()) {
+                document.getElementById('certNameInput').value = currentStudentName;
+                document.getElementById('certGenderSelect').value = currentStudentGender;
+            }
+            const today = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('certDate').textContent = today;
+            updateCertificatePreview();
+            document.getElementById('certificateModal').classList.remove('hidden');
+            document.getElementById('certificateModal').classList.add('flex');
+        }
+
+        function openCertForStudent(name, gender, studentScore) {
+            closeLeaderboardModal();
+            document.getElementById('certNameInput').value = name;
+            document.getElementById('certGenderSelect').value = gender;
+            const today = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('certDate').textContent = today;
+            updateCertificatePreview(studentScore);
+            document.getElementById('certificateModal').classList.remove('hidden');
+            document.getElementById('certificateModal').classList.add('flex');
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.add('hidden');
+            document.getElementById('certificateModal').classList.remove('flex');
+        }
+
+        function updateCertificatePreview(customScore = null) {
+            const nameVal = document.getElementById('certNameInput').value.trim();
+            const genderVal = document.getElementById('certGenderSelect').value;
+            const displayScore = customScore !== null ? customScore : score;
+
+            const salutationEl = document.getElementById('certSalutation');
+            const nameEl = document.getElementById('certStudentName');
+            const bodyEl = document.getElementById('certBodyText');
+
+            if (genderVal === 'girl') {
+                salutationEl.textContent = "تُمنح هذه الشهادة بكل فخر واعتزاز إلى الطالبة البطلة:";
+                nameEl.textContent = nameVal || "بطلة الرياضيات";
+                bodyEl.innerHTML = `وذلك لتميزها وتفوقها في إتقان استراتيجيات الضرب باستخدام أصابع اليد ومفاصلها، وحصولها على رصيد <span class="text-amber-700 font-black">${toArabicDigits(displayScore)}</span> نجمة في تحدي أبطال الضرب.`;
+            } else {
+                salutationEl.textContent = "تُمنح هذه الشهادة بكل فخر واعتزاز إلى الطالب البطل:";
+                nameEl.textContent = nameVal || "بطل الرياضيات";
+                bodyEl.innerHTML = `وذلك لتميزه وتفوقه في إتقان استراتيجيات الضرب باستخدام أصابع اليد ومفاصلها، وحصوله على رصيد <span class="text-amber-700 font-black">${toArabicDigits(displayScore)}</span> نجمة في تحدي أبطال الضرب.`;
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
